@@ -211,6 +211,7 @@ a.src:focus-visible { outline-color: var(--src-key); outline-offset: -2px; }
 .entry__meta { font: 400 13px/20px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .entry__org { color: var(--secondary); }
 .entry__detail { margin-top: 12px; }
+.entry__project { margin-top: 24px; font-size: 16px; line-height: 24px; font-weight: 500; }
 .bullets { display: grid; gap: 8px; margin-top: 12px; padding-left: 20px; list-style: disc; }
 .bullets li::marker { color: var(--muted); }
 
@@ -238,6 +239,7 @@ a.src:focus-visible { outline-color: var(--src-key); outline-offset: -2px; }
 
 .project-card:first-child, .project-card:last-child:nth-child(even) { grid-column: 1 / -1; }
 .project-card:first-child { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.project-card--text:first-child { grid-template-columns: minmax(0, 1fr); }
 .project-card:first-child .project-card__title { font-size: 32px; line-height: 40px; }
 .project-card:first-child .project-card__body { padding: 24px; }
 

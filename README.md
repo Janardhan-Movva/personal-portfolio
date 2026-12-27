@@ -3,8 +3,9 @@
 A portfolio in plain HTML, CSS, and vanilla JavaScript. There's no build step.
 
 ## Edit content
-All text, links, skills, experience, projects, and education live in **`js/content.js`**.
-Search for `[ADD` to find every placeholder. Placeholders show with a dotted underline on the page until you replace them.
+All text, links, skills, experience, projects, education, and certifications live in **`js/content.js`**.
+Leave an optional field empty (`""` or `[]`) to hide it: availability, photo, resume, learning, project images and links.
+Any text written as `[ADD ...]` shows with a dotted underline on the page until you replace it.
 The panel beside the headline prints this same file, so it updates as you edit.
 Links set to `"#"` show as disabled until you add a real URL.
 

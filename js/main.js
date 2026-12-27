@@ -35,7 +35,9 @@
   function icon(name) { return '<svg class="icon" aria-hidden="true"><use href="#i-' + name + '" /></svg>'; }
 
   // Link that renders disabled until a real URL is provided.
+  // An empty URL means there is no link to show.
   function textLink(url, label) {
+    if (!url) return "";
     var inner = label + icon("external");
     if (hasLink(url)) {
       var external = /^https?:/i.test(url);
@@ -55,6 +57,9 @@
   $all("[data-bind]").forEach(function (el) {
     var key = el.getAttribute("data-bind");
     if (p[key] != null) el.innerHTML = t(p[key]);
+    // An optional fact left empty takes its label with it
+    var fact = el.closest(".facts > div");
+    if (fact) fact.hidden = !p[key];
   });
   var sections = data.sections || {};
   $all("[data-heading]").forEach(function (el) {
@@ -95,7 +100,7 @@
       line(2, "],"),
       line(2, key("tagline") + str(p.tagline) + ",", "tagline"),
       line(2, key("location") + str(p.location) + ",", "location", "#about"),
-      line(2, key("availability") + str(p.availability) + ",", "availability", "#about"),
+      p.availability ? line(2, key("availability") + str(p.availability) + ",", "availability", "#about") : "",
       line(2, key("email") + str(p.email), "email", "#contact"),
       line(1, "},"),
       fold("about", "{", "}", count((data.about || {}).paragraphs, "paragraph", "paragraphs")),
@@ -104,7 +109,8 @@
       fold("projects", "[", "]", lead && !isPlaceholder(lead)
         ? str(lead) + (data.projects.length > 1 ? ", " + (data.projects.length - 1) + " more" : "")
         : count(data.projects, "project", "projects")),
-      fold("education", "[", "]", count(data.education, "entry", "entries")),
+      fold("education", "[", "]", count(data.education, "degree", "degrees")),
+      fold("certifications", "[", "]", count(data.certifications, "certification", "certifications")),
       fold("contact", "{", "}", str((data.contact || {}).heading)),
       line(0, "};")
     ]).join("");
@@ -114,6 +120,7 @@
   var about = data.about || {};
   $("#aboutBio").innerHTML = (about.paragraphs || []).map(function (para) { return "<p>" + t(para) + "</p>"; }).join("");
   $("#learningList").innerHTML = (about.learning || []).map(function (l) { return "<li>" + t(l) + "</li>"; }).join("");
+  $("#learningList").parentNode.hidden = !(about.learning || []).length;
   if (p.photo && !isPlaceholder(p.photo)) {
     var photoEl = $("#aboutPhoto");
     photoEl.innerHTML = '<img src="' + escapeHTML(p.photo) + '" alt="Photo of ' + escapeHTML(p.name) + '" />';
@@ -131,18 +138,25 @@
   }).join("");
 
   /* ---------- Render: experience ---------- */
+  function bulletsHTML(bullets) {
+    return '<ul class="bullets">' + (bullets || []).map(function (b) { return "<li>" + t(b) + "</li>"; }).join("") + "</ul>";
+  }
   $("#experienceList").innerHTML = (data.experience || []).map(function (job) {
     return '<li class="entry"><div class="entry__top"><h3 class="entry__title">' + t(job.role) + "</h3>" +
       '<span class="entry__meta">' + t(job.period) + "</span></div>" +
       '<p class="entry__org">' + t(job.company) + "</p>" +
-      '<ul class="bullets">' + (job.bullets || []).map(function (b) { return "<li>" + t(b) + "</li>"; }).join("") + "</ul></li>";
+      (job.projects || []).map(function (proj) {
+        return '<h4 class="entry__project">' + t(proj.name) + "</h4>" + bulletsHTML(proj.bullets);
+      }).join("") +
+      (job.bullets ? bulletsHTML(job.bullets) : "") + "</li>";
   }).join("");
 
   /* ---------- Render: projects ---------- */
-  function mediaHTML(proj) {
-    return proj.image && !isPlaceholder(proj.image)
-      ? '<img src="' + escapeHTML(proj.image) + '" alt="Screenshot of ' + escapeHTML(proj.title) + '" loading="lazy" />'
-      : t("[ADD project image]");
+  function mediaHTML(proj, cls) {
+    if (!proj.image) return "";
+    return '<div class="' + cls + '">' + (isPlaceholder(proj.image)
+      ? t(proj.image)
+      : '<img src="' + escapeHTML(proj.image) + '" alt="Screenshot of ' + escapeHTML(proj.title) + '" loading="lazy" />') + "</div>";
   }
   function tagsHTML(tags) {
     return '<ul class="tags">' + (tags || []).map(function (tag) { return "<li>" + t(tag) + "</li>"; }).join("") + "</ul>";
@@ -151,24 +165,27 @@
   var projects = data.projects || [];
   // The title button covers the whole card; Live and Repo sit above it.
   $("#projectsGrid").innerHTML = projects.map(function (proj, i) {
-    return '<article class="project-card">' +
-      '<div class="project-card__media">' + mediaHTML(proj) + "</div>" +
+    var links = textLink(proj.live, "Live site") + textLink(proj.repo, "Code");
+    return '<article class="project-card' + (proj.image ? "" : " project-card--text") + '">' +
+      mediaHTML(proj, "project-card__media") +
       '<div class="project-card__body">' +
       '<h3 class="project-card__title"><button class="project-card__open" type="button" aria-haspopup="dialog" data-project="' + i + '">' + t(proj.title) + "</button></h3>" +
       '<p class="project-card__summary">' + t(proj.summary) + "</p>" +
       tagsHTML(proj.tags) +
       '<p class="project-card__hint">Open for the problem, approach and outcome</p>' +
-      '<div class="project-card__links">' + textLink(proj.live, "Live site") + textLink(proj.repo, "Code") + "</div>" +
+      (links ? '<div class="project-card__links">' + links + "</div>" : "") +
       "</div></article>";
   }).join("");
 
-  /* ---------- Render: education ---------- */
-  $("#educationGrid").innerHTML = (data.education || []).map(function (e) {
+  /* ---------- Render: education and certifications ---------- */
+  function credentialHTML(e) {
     return '<li class="entry"><div class="entry__top"><h3 class="entry__title">' + t(e.title) + "</h3>" +
-      '<span class="entry__meta">' + t(e.period) + "</span></div>" +
-      '<p class="entry__org">' + t(e.type) + ", " + t(e.institution) + "</p>" +
+      (e.period ? '<span class="entry__meta">' + t(e.period) + "</span>" : "") + "</div>" +
+      '<p class="entry__org">' + t(e.institution) + "</p>" +
       (e.details ? '<p class="entry__detail">' + t(e.details) + "</p>" : "") + "</li>";
-  }).join("");
+  }
+  $("#educationGrid").innerHTML = (data.education || []).map(credentialHTML).join("");
+  $("#certificationsGrid").innerHTML = (data.certifications || []).map(credentialHTML).join("");
 
   /* ---------- Render: contact ---------- */
   var contact = data.contact || {};
@@ -181,7 +198,7 @@
     { label: "LinkedIn", value: p.linkedinLabel, href: p.linkedin },
     { label: "GitHub", value: p.githubLabel, href: p.github },
     { label: "Resume", value: p.resumeLabel, href: p.resume, download: true }
-  ];
+  ].filter(function (l) { return l.value; });
   $("#contactLinks").innerHTML = links.map(function (l) {
     var inner = "<span" + (l.key ? ' data-key="' + l.key + '"' : "") + '><span class="contact-link__label">' + l.label + "</span>" + t(l.value) + "</span>";
     if (!hasLink(l.href)) return '<li><div class="contact-link" title="[ADD link in content.js]">' + inner + "</div></li>";
@@ -265,7 +282,7 @@
     modalBody.innerHTML =
       '<h3 class="modal__title" id="modalTitle">' + t(proj.title) + "</h3>" +
       '<p class="secondary">' + t(proj.summary) + "</p>" +
-      '<div class="modal__media project-card__media">' + mediaHTML(proj) + "</div>" +
+      mediaHTML(proj, "modal__media project-card__media") +
       tagsHTML(proj.tags) +
       "<h4>Problem</h4><p>" + t(proj.problem) + "</p>" +
       "<h4>Approach</h4><p>" + t(proj.approach) + "</p>" +
