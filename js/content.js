@@ -25,8 +25,8 @@ window.PORTFOLIO = {
     linkedinLabel: "janardhan-movva-ai",
     github: "https://github.com/Janardhan-Movva",
     githubLabel: "Janardhan-Movva",
-    resume: "",                        // e.g. "assets/resume.pdf"
-    resumeLabel: ""                    // e.g. "Download PDF"
+    resume: "https://drive.google.com/file/d/1C99B4PsAJXHbwW0HBjGeLnZbY9Jl_9__/view?usp=sharing",
+    resumeLabel: "Download Resume"
   },
 
   // Headings shown under each section key
