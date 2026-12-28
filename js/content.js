@@ -137,7 +137,7 @@ window.PORTFOLIO = {
       category: "Cloud, DevOps and tools",
       items: [
         { name: "AWS (S3, EC2, RDS, SQS, Textract)" },
-        { name: "Microsoft Azure (AKS, Application Insights)" },
+        { name: "Microsoft Azure" },
         { name: "Docker" },
         { name: "Kubernetes" },
         { name: "Helm" },
@@ -278,6 +278,12 @@ window.PORTFOLIO = {
     {
       title: "Microsoft Certified: Azure AI Fundamentals",
       institution: "Microsoft",
+      period: "",
+      details: ""
+    },
+     {
+      title: "Programming with Python Professional Certificate",
+      institution: "OpenEDG Python Institute",
       period: "",
       details: ""
     },
